@@ -39,7 +39,7 @@ cp -a "$TOP/host/kobo/boot" "$STAGE/"
 cp -a "$TOP/host/kobo/models" "$STAGE/"
 cp -a "$TOP/host/kobo/koplugin" "$STAGE/"
 cp -a "$TOP/host/kobo/nm" "$STAGE/"
-chmod 755 "$STAGE/boot/veradroid.sh" "$STAGE/boot/stop.sh" "$STAGE/boot/action.sh" "$STAGE/boot/ashell.sh" "$STAGE/boot/init-sysimg.sh" "$STAGE/boot/resize.sh"
+chmod 755 "$STAGE/boot/veradroid.sh" "$STAGE/boot/stop.sh" "$STAGE/boot/action.sh" "$STAGE/boot/ashell.sh" "$STAGE/boot/init-sysimg.sh" "$STAGE/boot/resize.sh" "$STAGE/boot/setup-datavol.sh"
 
 echo "[2/4] Staging compiled Kobo ARMv7 binaries ..."
 for b in veradroid-epd veradroid-input pivot_init vdlmk vdloopdio vdmkswap vdnocap e2fsck mke2fs; do

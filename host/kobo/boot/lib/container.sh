@@ -525,6 +525,14 @@ run_in_ns() {
     fi
 
     mkdir -p "$SYS/data" && mount --bind "$SYS/data" "$R/data" && mount -o remount,bind,nosuid,nodev,noatime "$R/data" 2>/dev/null || true
+    # Optional ext4 data volume over shared storage (setup-datavol.sh).
+    # dv_mount ran on the host in storage_mount; bind its mountpoint here.
+    if type dv_enabled >/dev/null 2>&1 && dv_enabled; then
+        mkdir -p "$R/data/media/0" "$DV_MP" 2>/dev/null || true
+        mount --bind "$DV_MP" "$R/data/media/0" || { echo "veradroid: data volume bind failed" >&2; exit 1; }
+        mount -o remount,bind,nosuid,nodev,noatime "$R/data/media/0" 2>/dev/null || true
+        t "datavol: bind-mounted over /data/media/0"
+    fi
     mkdir -p "$R/data/cache" "$R/data/media/0/Books" "$R/data/local/tmp"
     chmod 777 "$R/data/media" "$R/data/media/0" "$R/data/media/0/Books" "$R/data/local/tmp" 2>/dev/null || true
     upload_dir_fix 2>/dev/null || true

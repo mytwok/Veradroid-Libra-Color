@@ -61,7 +61,12 @@ e2fsck_bin() {
 
 storage_mount() {
     [ -f "$SYSTEM_IMG" ] || return 0
-    if grep -q " $SYS " /proc/mounts; then return 0; fi
+    if grep -q " $SYS " /proc/mounts; then
+        # System image already mounted (e.g. resize restart): still make
+        # sure the optional data volume is mounted before Android starts.
+        if type dv_mount >/dev/null 2>&1; then dv_mount || return 1; fi
+        return 0
+    fi
     mkdir -p "$SYS" "$VD/logs" 2>/dev/null || true
     i=0
     while [ -n "$(img_loops)" ]; do
@@ -84,6 +89,9 @@ storage_mount() {
         echo "-- $(date) e2fsck rc=$rc" >>"$VD/logs/fsck.log"
     fi
     loop_mount "$SYSTEM_IMG" "$SYS" || return 1
+    if type dv_mount >/dev/null 2>&1; then
+        dv_mount || { umount "$SYS" 2>/dev/null || umount -l "$SYS" 2>/dev/null || true; return 1; }
+    fi
 }
 
 sys_holders_kill() {
@@ -106,6 +114,9 @@ sys_holders_kill() {
 }
 
 storage_umount() {
+    # Data volume first: Android/container mounts are already gone by the
+    # time stop.sh reaches here, and USB export needs every loop detached.
+    if type dv_umount >/dev/null 2>&1; then dv_umount || true; fi
     # If the sys-image loop was switched to direct I/O at start, put it back before detaching.
     type loopdio_restore >/dev/null 2>&1 && loopdio_restore
     awk -v d="$SYS" 'index($2, d "/") == 1 {print length($2), $2}' /proc/mounts | sort -rn | while read _ m; do
@@ -271,6 +282,9 @@ userstore_check() {
         uc_m=$(awk -v d="$SYS" '$2 == d || index($2, d "/") == 1 { n++ } END { print n + 0 }' /proc/mounts)
         [ "$uc_m" -gt 0 ] && uc_bad="$uc_bad mounts-under-sys=$uc_m"
         uc_l=$(img_loops | tr '\n' ' '); [ -n "$uc_l" ] && uc_bad="$uc_bad loop-still-attached=$uc_l"
+        if type dv_loops >/dev/null 2>&1; then
+            uc_d=$(dv_loops | tr '\n' ' '); [ -n "$uc_d" ] && uc_bad="$uc_bad datavol-loop-still-attached=$uc_d"
+        fi
     fi
     uc_line="[$(date '+%F %T') up=$(cut -d' ' -f1 /proc/uptime)] after $uc_mode: ${uc_bad:-clean}"
     t "$uc_line"

@@ -7,6 +7,7 @@ VD=${VD:-$(cd "$(dirname "$0")/.." && pwd)}
 cd /
 . "$VD/boot/lib/common.sh"
 . "$VD/boot/lib/storage.sh"
+[ -f "$VD/boot/lib/datavol.sh" ] && . "$VD/boot/lib/datavol.sh"
 [ -f "$VD/boot/lib/splash.sh" ] && . "$VD/boot/lib/splash.sh"
 mkdir -p "$VD/logs" "$VD/state" 2>/dev/null || true
 exec >> "$ST_LOG" 2>&1 </dev/null

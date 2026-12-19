@@ -5,7 +5,7 @@
 VD=${VD:-$(cd "$(dirname "$0")/.." && pwd)}
 export VD
 . "$VD/boot/lib/common.sh"
-for m in settings memory freeze framework container input network; do
+for m in settings memory freeze framework container input network datavol; do
     [ -f "$VD/boot/lib/$m.sh" ] && . "$VD/boot/lib/$m.sh"
 done
 type settings_load >/dev/null 2>&1 && settings_load
